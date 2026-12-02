@@ -27,6 +27,7 @@ sources:
   - kind: git
     url: https://github.com/OpenAtom-Linyaps/linyaps.git
     commit: master
+    submodules: false
     name: linyaps
 build: |
   echo "$PREFIX"
@@ -82,4 +83,6 @@ buildext:
         libcap-dev,
         libcli11-dev,
         libgtest-dev,
+        libssl-dev,
+        libcurl4-openssl-dev,
       ]

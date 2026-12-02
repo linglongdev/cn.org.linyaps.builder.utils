@@ -29,11 +29,11 @@ sources:
       name: linyaps-box
       url: https://github.com/OpenAtom-Linyaps/linyaps-box/archive/refs/tags/2.1.2.tar.gz
   - resolved:
-      hash: git-commit:9c6f9e805a009f228b1b9c0052ee5bb59c6014d8
+      hash: git-commit:03772b1593622ad4d9d7a171ce7a8dfbf95128f8
     source:
       commit: master
       kind: git
       name: linyaps
-      submodules: true
+      submodules: false
       url: https://github.com/OpenAtom-Linyaps/linyaps.git
 version: 1
