@@ -22,6 +22,20 @@ sources:
       name: fuse
       url: https://github.com/libfuse/libfuse/releases/download/fuse-3.17.1/fuse-3.17.1.tar.gz
   - resolved:
+      hash: sha256:d7c324bd320c4e36de72b2b9db1d5c04c7c04ec57b03c29c7a4870e1ec58a018
+    source:
+      digest: sha256:d7c324bd320c4e36de72b2b9db1d5c04c7c04ec57b03c29c7a4870e1ec58a018
+      kind: archive
+      name: squashfuse
+      url: https://github.com/vasi/squashfuse/archive/refs/tags/0.6.5.tar.gz
+  - resolved:
+      hash: sha256:547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6
+    source:
+      digest: sha256:547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6
+      kind: archive
+      name: squashfs-tools
+      url: https://github.com/plougher/squashfs-tools/archive/refs/tags/4.7.5.tar.gz
+  - resolved:
       hash: sha256:70c908e3a2397d195d64d606b886c9635b13a461beea70a6cc5317e0bb6e9589
     source:
       digest: sha256:70c908e3a2397d195d64d606b886c9635b13a461beea70a6cc5317e0bb6e9589
@@ -29,7 +43,7 @@ sources:
       name: linyaps-box
       url: https://github.com/OpenAtom-Linyaps/linyaps-box/archive/refs/tags/2.1.2.tar.gz
   - resolved:
-      hash: git-commit:03772b1593622ad4d9d7a171ce7a8dfbf95128f8
+      hash: git-commit:10214b45ae0afffd2be0dfe5e0670af1f1ab3ffb
     source:
       commit: master
       kind: git

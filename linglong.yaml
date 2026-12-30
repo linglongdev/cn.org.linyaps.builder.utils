@@ -5,7 +5,7 @@ version: "1"
 package:
   id: cn.org.linyaps.builder.utils
   name: ll-builder-utils
-  version: 0.0.4.1
+  version: 0.0.4.2
   kind: app
   description: |
     Utils for ll-builder
@@ -20,6 +20,14 @@ sources:
     url: https://github.com/libfuse/libfuse/releases/download/fuse-3.17.1/fuse-3.17.1.tar.gz
     digest: 2d8ae87a4525fbfa1db5e5eb010ff6f38140627a7004554ed88411c1843d51b2
     name: fuse
+  - kind: archive
+    url: https://github.com/vasi/squashfuse/archive/refs/tags/0.6.5.tar.gz
+    digest: d7c324bd320c4e36de72b2b9db1d5c04c7c04ec57b03c29c7a4870e1ec58a018
+    name: squashfuse
+  - kind: archive
+    url: https://github.com/plougher/squashfs-tools/archive/refs/tags/4.7.5.tar.gz
+    digest: 547b7b7f4d2e44bf91b6fc554664850c69563701deab9fd9cd7e21f694c88ea6
+    name: squashfs-tools
   - kind: archive
     url: https://github.com/OpenAtom-Linyaps/linyaps-box/archive/refs/tags/2.1.2.tar.gz
     digest: 70c908e3a2397d195d64d606b886c9635b13a461beea70a6cc5317e0bb6e9589
@@ -43,6 +51,7 @@ build: |
   meson setup ../
   meson configure --buildtype release --default-library static -D utils=false -D examples=false -D tests=false -D disable-libc-symbol-version=false
   ninja && ninja install
+
   # build erofsfuse static library
   cd /project/linglong/sources/erofs-utils/erofs-utils-${EROFS_UTILS_TAG}
   patch lib/compress.c /project/linglong/sources/linyaps/apps/ll-builder-utils/patch/0001-erofs-utils-mkfs-fix-infinite-loop-on-zero-sized-rea.patch
@@ -50,14 +59,46 @@ build: |
   CFLAGS="-O2 -g0" ./configure -with-libzstd --enable-fuse --enable-static-fuse --with-libdeflate --without-xxhash libdeflate_LIBS=-ldeflate libdeflate_CFLAGS=-ldeflate
   make -j$(nproc)
   make install
+
+  # build squashfuse static libraries
+  cd /project/linglong/sources/squashfuse/squashfuse-0.6.5
+  ./autogen.sh
+  ./configure --disable-shared --enable-static
+  grep -q '#define HAVE_LZO_LZO1X_H 1' config.h
+  make -j$(nproc)
+  make install
+  sed -i 's/^Requires.private: fuse$/Requires.private: fuse3/' /usr/local/lib/pkgconfig/squashfuse_ll.pc
+  PKG_CONFIG_PATH=/usr/local/lib/pkgconfig pkg-config --exists squashfuse_ll
+
+  # build static squashfs-tools
+  (
+    cd /project/linglong/sources/squashfs-tools/squashfs-tools-4.7.5/squashfs-tools
+    export CONFIG=1
+    export GZIP_SUPPORT=1
+    export XZ_SUPPORT=1
+    export LZO_SUPPORT=1
+    export LZ4_SUPPORT=1
+    export ZSTD_SUPPORT=1
+    export LZMA_XZ_SUPPORT=1
+    export COMP_DEFAULT=lz4
+    export LDFLAGS=-static
+    make -j$(nproc) mksquashfs
+    file mksquashfs | grep -q "statically linked" || exit 1
+    mkdir -p "$PREFIX/bin"
+    install -s -m 0755 mksquashfs "$PREFIX/bin/"
+  )
+
   # build static ll-box
   cd /project/linglong/sources/linyaps-box/linyaps-box-${LINYAPS_BOX_TAG}/
   sed -i 's/"version": 10/"version": 6/g' CMakePresets.json
   cmake --preset static
   cmake --build build-static -j$(nproc)
   cmake --install build-static --prefix=$PREFIX
+
+  # build static uab header
   cd /project/linglong/sources/linyaps
-  cmake -B build-linglong -DCPM_LOCAL_PACKAGES_ONLY=true -DENABLE_TESTING=false -DBUILD_LINGLONG_BUILDER_UTILS_IN_BOX=true -DAGGRESSIVE_UAB_SIZE=ON
+  PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}" \
+    cmake -B build-linglong -DCMAKE_BUILD_TYPE=MinSizeRel -DENABLE_CPM=false -DENABLE_TESTING=false -DBUILD_LINGLONG_BUILDER_UTILS_IN_BOX=true -DENABLE_SYSTEMD=OFF -DAGGRESSIVE_UAB_SIZE=ON
   cmake --build build-linglong -j$(nproc)
   cmake --install build-linglong --prefix=$PREFIX
   install -s -m 0755 /usr/local/bin/mkfs.erofs $PREFIX/bin/
@@ -65,6 +106,8 @@ buildext:
   apt:
     build_depends:
       [
+        autoconf,
+        automake,
         patch,
         meson,
         libtool,
@@ -72,17 +115,21 @@ buildext:
         uuid-dev,
         libdeflate-dev,
         libzstd-dev,
-        libsystemd-dev,
         nlohmann-json3-dev,
         libyaml-cpp-dev,
         liblz4-dev,
         liblzma-dev,
+        liblzo2-dev,
+        zlib1g-dev,
         libselinux1-dev,
         libpcre2-dev,
         libelf-dev,
         libcap-dev,
         libcli11-dev,
         libgtest-dev,
+        libfmt-dev,
+        libexpected-dev,
         libssl-dev,
-        libcurl4-openssl-dev,
+        libcurl4-openssl-dev
       ]
+
