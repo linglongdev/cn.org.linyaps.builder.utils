@@ -108,6 +108,7 @@ buildext:
       [
         autoconf,
         automake,
+        dpkg-dev,
         patch,
         meson,
         libtool,
